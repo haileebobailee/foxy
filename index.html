@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="purple">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Girls in 401</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Theme tokens ──────────────────────────────────────────── */
+    [data-theme="purple"] {
+      --glow:        #c084fc;
+      --glow-dim:    #7c3aed;
+      --bezel:       #1c1c1e;
+      --bezel-hi:    #2e2e32;
+      --screen-tint: rgba(120, 40, 220, 0.07);
+      --scanline:    rgba(0,0,0,0.18);
+      --bg-from:     #0d0017;
+      --bg-to:       #1c0038;
+      --panel:       #141416;
+      --btn-led:     #e879f9;
+      --text:        #f3e8ff;
+      --accent:      #e879f9;
+      --badge-bg:    #2d1060;
+    }
+    [data-theme="woodgrain"] {
+      --glow:        #f59e0b;
+      --glow-dim:    #92400e;
+      --bezel:       #4a2f10;
+      --bezel-hi:    #6b4220;
+      --screen-tint: rgba(200, 120, 20, 0.06);
+      --scanline:    rgba(0,0,0,0.22);
+      --bg-from:     #180d00;
+      --bg-to:       #2d1800;
+      --panel:       #321d08;
+      --btn-led:     #fbbf24;
+      --text:        #fef3c7;
+      --accent:      #f59e0b;
+      --badge-bg:    #3d2008;
+    }
+    [data-theme="aqua"] {
+      --glow:        #22d3ee;
+      --glow-dim:    #0e7490;
+      --bezel:       #1a2a2a;
+      --bezel-hi:    #243636;
+      --screen-tint: rgba(0, 180, 200, 0.07);
+      --scanline:    rgba(0,0,0,0.15);
+      --bg-from:     #00101a;
+      --bg-to:       #001c30;
+      --panel:       #101e1e;
+      --btn-led:     #67e8f9;
+      --text:        #e0f7fa;
+      --accent:      #22d3ee;
+      --badge-bg:    #00202e;
+    }
+    [data-theme="y2k"] {
+      --glow:        #f472b6;
+      --glow-dim:    #be185d;
+      --bezel:       #d8b4fe;
+      --bezel-hi:    #ede9fe;
+      --screen-tint: rgba(244, 114, 182, 0.06);
+      --scanline:    rgba(255,255,255,0.07);
+      --bg-from:     #fce7f3;
+      --bg-to:       #fdf4ff;
+      --panel:       #c4b5fd;
+      --btn-led:     #f472b6;
+      --text:        #1a0030;
+      --accent:      #ec4899;
+      --badge-bg:    #f5d0fe;
+    }
+
+    /* ── Base ──────────────────────────────────────────────────── */
+    html, body {
+      height: 100%;
+      font-family: 'Space Mono', monospace;
+      overflow: hidden;
+    }
+
+    body {
+      background: radial-gradient(ellipse at 50% 40%, var(--bg-to) 0%, var(--bg-from) 100%);
+      transition: background 0.7s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* ── Ambient wall glow ─────────────────────────────────────── */
+    .scene {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .scene::before {
+      content: '';
+      position: absolute;
+      width: 65vw;
+      height: 55vh;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, var(--glow-dim) 0%, transparent 70%);
+      opacity: 0.25;
+      pointer-events: none;
+      transition: background 0.7s ease;
+    }
+
+    /* ── TV ────────────────────────────────────────────────────── */
+    .tv {
+      position: relative;
+      width: min(680px, 94vw);
+    }
+
+    /* ── Stickers ──────────────────────────────────────────────── */
+    .sticker {
+      position: absolute;
+      pointer-events: none;
+      z-index: 40;
+      line-height: 1;
+      transition: none;
+    }
+
+    /* ── Bezel ─────────────────────────────────────────────────── */
+    .bezel {
+      background: linear-gradient(
+        155deg,
+        var(--bezel-hi) 0%,
+        var(--bezel) 35%,
+        var(--bezel) 75%,
+        color-mix(in srgb, var(--bezel) 70%, black) 100%
+      );
+      border-radius: 22px 22px 14px 14px;
+      padding: 18px 22px 0;
+      box-shadow:
+        0 0 0 1.5px color-mix(in srgb, var(--bezel-hi) 50%, white),
+        inset 0 1px 0 rgba(255,255,255,0.08),
+        inset 0 -3px 6px rgba(0,0,0,0.5),
+        0 28px 70px rgba(0,0,0,0.75),
+        0 0 80px color-mix(in srgb, var(--glow) 20%, transparent);
+      transition: all 0.7s ease;
+    }
+
+    /* Top label row */
+    .tv-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0 2px 10px;
+    }
+
+    .tv-brand {
+      font-family: 'VT323', monospace;
+      font-size: 13px;
+      letter-spacing: 3px;
+      color: color-mix(in srgb, var(--glow) 80%, white);
+      text-transform: uppercase;
+      text-shadow: 0 0 10px var(--glow);
+      transition: color 0.7s, text-shadow 0.7s;
+    }
+
+    .tv-model {
+      font-size: 8.5px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--bezel-hi);
+      opacity: 0.55;
+      transition: color 0.7s;
+    }
+
+    /* ── Screen wrapper ────────────────────────────────────────── */
+    .screen-wrap {
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow:
+        inset 0 0 0 3px rgba(0,0,0,0.7),
+        inset 0 3px 8px rgba(0,0,0,0.9);
+    }
+
+    /* ── Screen ────────────────────────────────────────────────── */
+    .screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #050508;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    /* CRT glass sheen */
+    .screen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background:
+        radial-gradient(ellipse at 28% 18%, rgba(255,255,255,0.07) 0%, transparent 45%),
+        radial-gradient(ellipse at 72% 82%, rgba(255,255,255,0.025) 0%, transparent 38%);
+      z-index: 22;
+      pointer-events: none;
+    }
+
+    /* Scanlines */
+    .screen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        var(--scanline) 3px,
+        var(--scanline) 4px
+      );
+      z-index: 21;
+      pointer-events: none;
+      transition: background 0.7s;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background: radial-gradient(ellipse at center, transparent 48%, rgba(0,0,0,0.8) 100%);
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .tint {
+      position: absolute;
+      inset: 0;
+      background: var(--screen-tint);
+      z-index: 19;
+      pointer-events: none;
+      transition: background 0.7s;
+    }
+
+    /* ── Screen content ────────────────────────────────────────── */
+    .screen-content {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    .section {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 36px;
+      text-align: center;
+      color: var(--text);
+      animation: static-in 0.35s ease forwards;
+    }
+
+    .section.active { display: flex; }
+
+    @keyframes static-in {
+      0%   { opacity: 0; filter: brightness(4) saturate(0) blur(2px); }
+      15%  { opacity: 1; filter: brightness(1.6) saturate(0.3) blur(0px); }
+      100% { opacity: 1; filter: brightness(1) saturate(1); }
+    }
+
+    /* ── HOME ──────────────────────────────────────────────────── */
+    .home-title {
+      font-family: 'VT323', monospace;
+      font-size: clamp(38px, 9vw, 76px);
+      line-height: 0.95;
+      color: var(--glow);
+      text-shadow:
+        0 0 8px var(--glow),
+        0 0 24px var(--glow),
+        0 0 56px var(--glow-dim);
+      letter-spacing: 5px;
+      animation: flicker 7s infinite;
+      transition: color 0.7s, text-shadow 0.7s;
+    }
+
+    @keyframes flicker {
+      0%, 93%, 100% { opacity: 1; }
+      94%            { opacity: 0.82; }
+      95%            { opacity: 1; }
+      97%            { opacity: 0.65; }
+      98%            { opacity: 1; }
+    }
+
+    .home-sub {
+      font-size: 9.5px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-top: 10px;
+      opacity: 0.75;
+      transition: color 0.7s;
+    }
+
+    .home-divider {
+      width: 50px;
+      height: 1px;
+      background: var(--glow);
+      box-shadow: 0 0 8px var(--glow);
+      margin: 18px auto;
+      transition: background 0.7s, box-shadow 0.7s;
+    }
+
+    .home-tagline {
+      font-size: 10.5px;
+      letter-spacing: 1.5px;
+      line-height: 1.9;
+      opacity: 0.65;
+      max-width: 340px;
+    }
+
+    .cta-btn {
+      margin-top: 24px;
+      padding: 9px 28px;
+      font-family: 'VT323', monospace;
+      font-size: 21px;
+      letter-spacing: 3px;
+      color: var(--bg-from);
+      background: var(--glow);
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      text-transform: uppercase;
+      box-shadow: 0 0 20px var(--glow);
+      transition: background 0.7s, box-shadow 0.3s, transform 0.15s;
+    }
+
+    .cta-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 40px var(--glow);
+    }
+
+    /* ── SHOP ──────────────────────────────────────────────────── */
+    .section-title {
+      font-family: 'VT323', monospace;
+      font-size: 26px;
+      letter-spacing: 4px;
+      color: var(--glow);
+      text-shadow: 0 0 10px var(--glow);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      transition: color 0.7s, text-shadow 0.7s;
+      align-self: flex-start;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .vhs-card {
+      background: linear-gradient(145deg, #14142a, #0e0e1e);
+      border: 1px solid var(--glow-dim);
+      border-radius: 4px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    }
+
+    .vhs-card:hover {
+      border-color: var(--glow);
+      box-shadow: 0 0 14px var(--glow-dim);
+      transform: translateY(-2px);
+    }
+
+    .vhs-label {
+      width: 100%;
+      height: 44px;
+      background: linear-gradient(135deg, var(--glow-dim), color-mix(in srgb, var(--glow-dim) 60%, black));
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'VT323', monospace;
+      font-size: 13px;
+      letter-spacing: 1px;
+      color: #fff;
+      text-align: center;
+      padding: 4px;
+      transition: background 0.7s;
+    }
+
+    .vhs-name {
+      font-size: 8.5px;
+      letter-spacing: 1px;
+      color: var(--text);
+      opacity: 0.75;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .vhs-price {
+      font-family: 'VT323', monospace;
+      font-size: 17px;
+      color: var(--accent);
+      transition: color 0.7s;
+    }
+
+    /* ── ABOUT ─────────────────────────────────────────────────── */
+    .about-text {
+      font-size: 10.5px;
+      line-height: 1.95;
+      opacity: 0.8;
+      max-width: 400px;
+      text-align: left;
+    }
+
+    .about-text strong {
+      color: var(--accent);
+      transition: color 0.7s;
+    }
+
+    /* ── LOOKBOOK ──────────────────────────────────────────────── */
+    .lb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .lb-cell {
+      background: linear-gradient(135deg,
+        color-mix(in srgb, var(--glow-dim) 60%, black),
+        color-mix(in srgb, var(--bezel) 80%, black)
+      );
+      border: 1px solid color-mix(in srgb, var(--glow-dim) 40%, transparent);
+      border-radius: 3px;
+      height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      opacity: 0.55;
+      cursor: pointer;
+      transition: opacity 0.2s, border-color 0.7s;
+    }
+
+    .lb-cell:hover { opacity: 1; }
+    .lb-cell.wide  { grid-column: span 2; }
+
+    /* ── Control Panel ─────────────────────────────────────────── */
+    .panel {
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--panel) 85%, black) 0%,
+        var(--panel) 40%
+      );
+      border-radius: 0 0 14px 14px;
+      padding: 12px 18px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid rgba(0,0,0,0.5);
+      transition: background 0.7s;
+    }
+
+    /* Speaker grille */
+    .speaker {
+      display: grid;
+      grid-template-columns: repeat(4, 4px);
+      grid-template-rows: repeat(5, 4px);
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .speaker-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.55);
+      box-shadow: inset 0 1px 1px rgba(0,0,0,0.9);
+    }
+
+    /* Nav buttons */
+    .nav-buttons {
+      display: flex;
+      gap: 5px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .btn-body {
+      padding: 7px 10px;
+      background: linear-gradient(180deg, #282830, #18181e);
+      border-radius: 4px;
+      border: 1px solid rgba(0,0,0,0.7);
+      box-shadow:
+        0 2px 0 rgba(0,0,0,0.6),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+      font-family: 'VT323', monospace;
+      font-size: 14px;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      transition: color 0.2s, box-shadow 0.2s;
+    }
+
+    .nav-btn:hover .btn-body {
+      color: rgba(255,255,255,0.85);
+      box-shadow:
+        0 2px 0 rgba(0,0,0,0.6),
+        inset 0 1px 0 rgba(255,255,255,0.06),
+        0 0 10px var(--glow-dim);
+    }
+
+    .nav-btn.active .btn-body {
+      background: linear-gradient(180deg, #141418, #0e0e12);
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.9);
+      color: var(--glow);
+    }
+
+    /* LED indicator */
+    .led {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.4);
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    .nav-btn.active .led {
+      background: var(--btn-led);
+      box-shadow: 0 0 5px var(--btn-led), 0 0 10px var(--btn-led);
+    }
+
+    /* Channel / skin dial */
+    .ch-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .ch-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #323238, #18181e);
+      border: 1px solid rgba(0,0,0,0.8);
+      box-shadow:
+        0 3px 0 rgba(0,0,0,0.6),
+        inset 0 1px 0 rgba(255,255,255,0.08);
+      cursor: pointer;
+      font-family: 'VT323', monospace;
+      font-size: 12px;
+      color: rgba(255,255,255,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow 0.2s, color 0.2s, transform 0.1s;
+    }
+
+    .ch-btn:hover {
+      color: var(--glow);
+      box-shadow:
+        0 3px 0 rgba(0,0,0,0.6),
+        0 0 14px var(--glow);
+    }
+
+    .ch-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.6);
+    }
+
+    .ch-label {
+      font-family: 'VT323', monospace;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.25);
+    }
+
+    .theme-badge {
+      font-family: 'VT323', monospace;
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: var(--accent);
+      text-align: center;
+      opacity: 0.85;
+      transition: color 0.7s;
+      min-width: 60px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="tv">
+
+    <!-- Stickers on the bezel -->
+    <span class="sticker" style="top:6px;left:28px;font-size:17px;transform:rotate(-18deg)">⭐</span>
+    <span class="sticker" style="top:10px;right:46px;font-size:13px;transform:rotate(12deg)">🫧</span>
+    <span class="sticker" style="top:52px;left:8px;font-size:11px;transform:rotate(-28deg)">✨</span>
+    <span class="sticker" style="top:36px;right:10px;font-size:15px;transform:rotate(22deg)">🌸</span>
+    <span class="sticker" style="top:-4px;left:48%;font-size:12px;transform:translateX(-50%) rotate(6deg)">💫</span>
+    <span class="sticker" style="bottom:52px;left:4px;font-size:13px;transform:rotate(-12deg)">🐚</span>
+    <span class="sticker" style="bottom:58px;right:6px;font-size:11px;transform:rotate(18deg)">⭐</span>
+    <span class="sticker" style="top:20px;left:50%;font-size:10px;transform:translateX(120px) rotate(-5deg)">🌟</span>
+
+    <div class="bezel">
+
+      <!-- Brand label -->
+      <div class="tv-label">
+        <span class="tv-brand">The Girls in 401</span>
+        <span class="tv-model">Color TV · Est. 2010</span>
+      </div>
+
+      <!-- Screen -->
+      <div class="screen-wrap">
+        <div class="screen">
+          <div class="vignette"></div>
+          <div class="tint"></div>
+
+          <div class="screen-content">
+
+            <!-- HOME -->
+            <div class="section active" id="section-home">
+              <div class="home-title">THE GIRLS<br>IN 401</div>
+              <div class="home-sub">Est. 2010 &middot; Providence, RI</div>
+              <div class="home-divider"></div>
+              <div class="home-tagline">
+                Curated vintage, handmade objects &amp;<br>
+                ephemera for the girl who collects everything.
+              </div>
+              <button class="cta-btn" onclick="switchSection('shop')">BROWSE THE SHOP &#9654;</button>
+            </div>
+
+            <!-- SHOP -->
+            <div class="section" id="section-shop">
+              <div class="section-title">&#9654; SHOP</div>
+              <div class="shop-grid">
+                <div class="vhs-card">
+                  <div class="vhs-label">TAPE 01</div>
+                  <div class="vhs-name">Pearl Earrings</div>
+                  <div class="vhs-price">$24</div>
+                </div>
+                <div class="vhs-card">
+                  <div class="vhs-label">TAPE 02</div>
+                  <div class="vhs-name">Sticker Pack</div>
+                  <div class="vhs-price">$12</div>
+                </div>
+                <div class="vhs-card">
+                  <div class="vhs-label">TAPE 03</div>
+                  <div class="vhs-name">Vintage Tee</div>
+                  <div class="vhs-price">$38</div>
+                </div>
+                <div class="vhs-card">
+                  <div class="vhs-label">TAPE 04</div>
+                  <div class="vhs-name">Hair Clips</div>
+                  <div class="vhs-price">$16</div>
+                </div>
+                <div class="vhs-card">
+                  <div class="vhs-label">TAPE 05</div>
+                  <div class="vhs-name">Photo Book</div>
+                  <div class="vhs-price">$42</div>
+                </div>
+                <div class="vhs-card" style="justify-content:center;gap:8px">
+                  <div class="vhs-label" style="height:auto;padding:8px 4px">NEW &#10022;</div>
+                  <div class="vhs-name">View All &rarr;</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ABOUT -->
+            <div class="section" id="section-about">
+              <div class="section-title">&#9654; ABOUT</div>
+              <div class="about-text">
+                <strong>The Girls in 401</strong> started in 2010 out of a love for
+                objects that tell a story — vintage finds, handmade pieces, and the
+                kind of stuff you pick up at a garage sale and never let go of.<br><br>
+                We're based in <strong>Providence, Rhode Island</strong> and have been
+                going for <strong>fifteen years</strong>, still finding the good stuff
+                so you don't have to.<br><br>
+                Equal parts thrift store, art project, and girl's bedroom.
+              </div>
+            </div>
+
+            <!-- LOOKBOOK -->
+            <div class="section" id="section-lookbook">
+              <div class="section-title">&#9654; LOOKBOOK</div>
+              <div class="lb-grid">
+                <div class="lb-cell wide">&#128247;</div>
+                <div class="lb-cell">&#127800;</div>
+                <div class="lb-cell">&#10024;</div>
+                <div class="lb-cell">&#127774;</div>
+                <div class="lb-cell wide">&#127908;</div>
+              </div>
+            </div>
+
+          </div><!-- /screen-content -->
+        </div><!-- /screen -->
+      </div><!-- /screen-wrap -->
+
+      <!-- Control panel -->
+      <div class="panel">
+
+        <!-- Speaker grille -->
+        <div class="speaker" aria-hidden="true">
+          <div class="speaker-dot"></div><div class="speaker-dot"></div><div class="speaker-dot"></div><div class="speaker-dot"></div>
+          <div class="speaker-dot"></div><div class="speaker-dot"></div><div class="speaker-dot"></div><div class="speaker-dot"></div>
+          <div class="speaker-dot"></div><div class="speaker-dot"></div><div class="speaker-dot"></div><div class="speaker-dot"></div>
+          <div class="speaker-dot"></div><div class="speaker-dot"></div><div class="speaker-dot"></div><div class="speaker-dot"></div>
+          <div class="speaker-dot"></div><div class="speaker-dot"></div><div class="speaker-dot"></div><div class="speaker-dot"></div>
+        </div>
+
+        <!-- Nav buttons -->
+        <div class="nav-buttons">
+          <button class="nav-btn active" data-section="home" onclick="switchSection('home')">
+            <div class="led"></div>
+            <div class="btn-body">HOME</div>
+          </button>
+          <button class="nav-btn" data-section="shop" onclick="switchSection('shop')">
+            <div class="led"></div>
+            <div class="btn-body">SHOP</div>
+          </button>
+          <button class="nav-btn" data-section="about" onclick="switchSection('about')">
+            <div class="led"></div>
+            <div class="btn-body">ABOUT</div>
+          </button>
+          <button class="nav-btn" data-section="lookbook" onclick="switchSection('lookbook')">
+            <div class="led"></div>
+            <div class="btn-body">LOOKS</div>
+          </button>
+        </div>
+
+        <!-- Skin / channel dial -->
+        <div class="ch-wrap">
+          <button class="ch-btn" onclick="cycleTheme()" title="Change channel / skin">CH&#9650;</button>
+          <div class="ch-label">SKIN</div>
+          <div class="theme-badge" id="theme-badge">PURPLE</div>
+        </div>
+
+      </div><!-- /panel -->
+    </div><!-- /bezel -->
+  </div><!-- /tv -->
+</div><!-- /scene -->
+
+<script>
+  const themes = [
+    { id: 'purple',    label: 'PURPLE' },
+    { id: 'woodgrain', label: 'WOODGRAIN' },
+    { id: 'aqua',      label: 'AQUA' },
+    { id: 'y2k',       label: 'Y2K' },
+  ];
+
+  let themeIndex = parseInt(localStorage.getItem('tv-theme') || '0', 10);
+
+  function applyTheme(index) {
+    document.documentElement.setAttribute('data-theme', themes[index].id);
+    document.getElementById('theme-badge').textContent = themes[index].label;
+    localStorage.setItem('tv-theme', index);
+  }
+
+  function cycleTheme() {
+    themeIndex = (themeIndex + 1) % themes.length;
+    applyTheme(themeIndex);
+  }
+
+  function switchSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('section-' + id).classList.add('active');
+    const btn = document.querySelector('.nav-btn[data-section="' + id + '"]');
+    if (btn) btn.classList.add('active');
+  }
+
+  // Restore saved theme on load
+  applyTheme(themeIndex);
+</script>
+</body>
+</html>
